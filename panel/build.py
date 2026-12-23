@@ -19,12 +19,23 @@ BLUE, NAVY, ORANGE, WHITE, INK, PALE = "0A4DA0", "14213D", "C85A00", "FFFFFF", "
 prs = Presentation()
 prs.slide_width = prs.slide_height = Mm(900)
 sl = prs.slides.add_slide(prs.slide_layouts[6])
+OX = OY = 0; K = 1.0  # 部品をまとめて移動・拡大するための変換
 mm = lambda v: Mm(v * S)
+X = lambda v: Mm((OX + v * K) * S)
+Y_ = lambda v: Mm((OY + v * K) * S)
+L = lambda v: Mm(v * K * S)
+
+
+def at(x=0, y=0, k=1.0):
+    global OX, OY, K
+    OX, OY, K = x, y, k
+
+
 rgb = RGBColor.from_string
 
 
 def rect(x, y, w, h, color, shape=MSO_SHAPE.RECTANGLE):
-    s = sl.shapes.add_shape(shape, mm(x), mm(y), mm(w), mm(h))
+    s = sl.shapes.add_shape(shape, X(x), Y_(y), L(w), L(h))
     s.fill.solid(); s.fill.fore_color.rgb = rgb(color)
     s.line.fill.background()
     st = s._element.find(qn("p:style"))  # テーマ由来の影を消す
@@ -35,7 +46,7 @@ def rect(x, y, w, h, color, shape=MSO_SHAPE.RECTANGLE):
 
 def text(x, y, w, h, runs, align="l", weight="Bold"):
     """runs: [(文字, em高さmm, 色[, 太さ])]"""
-    tb = sl.shapes.add_textbox(mm(x), mm(y), mm(w), mm(h))
+    tb = sl.shapes.add_textbox(X(x), Y_(y), L(w), L(h))
     tf = tb.text_frame
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
     tf.word_wrap = True
@@ -46,7 +57,7 @@ def text(x, y, w, h, runs, align="l", weight="Bold"):
         t, em, col = r_[:3]
         wt = r_[3] if len(r_) > 3 else weight
         r = p.add_run(); r.text = t
-        r.font.size = Pt(round(em * S * 72 / 25.4, 1)); r.font.color.rgb = rgb(col)
+        r.font.size = Pt(round(em * K * S * 72 / 25.4, 1)); r.font.color.rgb = rgb(col)
         face = "Noto Sans JP" if wt == "Bold" else f"Noto Sans JP {wt}"
         r.font.bold = wt == "Bold"
         rp = r._r.get_or_add_rPr()
@@ -70,11 +81,12 @@ def fade(x, y, w, h, color):
     sp.insert(list(sp).index(sp.find(qn("a:prstGeom"))) + 1, g)
 
 
-# --- 地と写真 ---
-rect(0, 0, 1800, 1800, BLUE)
+rect(0, 0, 1800, 1800, WHITE)
+
+
 def poly(pts, color):
-    fb = sl.shapes.build_freeform(mm(pts[0][0]), mm(pts[0][1]), scale=1.0)
-    fb.add_line_segments([(mm(x), mm(y)) for x, y in pts[1:]], close=True)
+    fb = sl.shapes.build_freeform(X(pts[0][0]), Y_(pts[0][1]), scale=1.0)
+    fb.add_line_segments([(X(x), Y_(y)) for x, y in pts[1:]], close=True)
     s = fb.convert_to_shape()
     s.fill.solid(); s.fill.fore_color.rgb = rgb(color); s.line.fill.background()
     st = s._element.find(qn("p:style"))
@@ -89,26 +101,27 @@ def window(x, y, w, h, panes, frame=9):
     pw = (w - frame * (panes + 1)) / panes
     for i in range(panes):
         px = x + frame + i * (pw + frame)
-        rect(px, y + frame, pw, h - frame * 2, "FFD88C")
-        rect(px, y + frame, pw, (h - frame * 2) * .28, "FFE6B0")
+        rect(px, y + frame, pw, h - frame * 2, "8FC4E8")
+        rect(px, y + frame, pw, (h - frame * 2) * .28, "C3E2F6")
 
 
-def tree(x, base, r, h, c1="0B3B7E", c2="124C99"):
-    rect(x - 7, base - h, 14, h, "0A2C5E")
+def tree(x, base, r, h, c1="3F7F4A", c2="5C9C62"):
+    rect(x - 7, base - h, 14, h, "6B4A2B")
     rect(x - r, base - h - r * 1.5, r * 2, r * 2.3, c1, MSO_SHAPE.OVAL)
     rect(x - r * .75, base - h - r * 1.35, r * 1.1, r * 1.5, c2, MSO_SHAPE.OVAL)
 
 
-# 下半分の家のイラスト（すべて図形。拡大しても荒れない）
+# --- 下半分の家 ---
+at(200, 500, 0.75)
 G = 1650
-fade_top = 900
-rect(0, fade_top, 1800, G - fade_top, "86B4E6")
-fade(0, fade_top, 1800, G - fade_top, BLUE)
-for x, w, h in [(-120, 620, 150), (380, 700, 110), (980, 560, 140), (1380, 620, 190)]:
-    rect(x, G - h, w, h * 2, "3F77BF", MSO_SHAPE.OVAL)
+fade_top = 905
+rect(-300, fade_top, 2480, G - fade_top, "A9D3F2")
+fade(-300, fade_top, 2480, G - fade_top, WHITE)
+for x, w, h in [(-420, 820, 170), (380, 700, 110), (980, 560, 140), (1380, 860, 200)]:
+    rect(x, G - h, w, h * 2, "8DBB93", MSO_SHAPE.OVAL)
 tree(120, G, 105, 190); tree(262, G, 70, 120); tree(1700, G, 100, 210)
-rect(0, G, 1800, 1800 - G, "0D2F63")
-poly([(520, G), (650, G), (760, 1800), (430, 1800)], "8FA6C4")
+rect(-300, G, 2480, 150, "5F9A5B")
+poly([(520, G), (650, G), (760, 1800), (430, 1800)], "D9D5CB")
 # 外壁
 WALL, WOOD, WOOD2, SHADE = "F5F2EB", "A8743F", "96652F", "DAD5CA"
 rect(390, 1110, 1030, G - 1110, WALL)
@@ -152,47 +165,157 @@ rect(1450, 1478, 92, G - 1478, "E9EDF2"); rect(1450, 1478, 92, 12, "C5CEDA"); re
 rect(1558, 1560, 118, G - 1560, "E9EDF2"); rect(1572, 1572, 66, 66, "AEB9C7", MSO_SHAPE.OVAL); rect(1583, 1583, 44, 44, "8A97A8", MSO_SHAPE.OVAL)
 # 植栽
 for x, r in [(330, 44), (390, 34), (800, 30), (1720, 46), (1400, 30)]:
-    rect(x - r, G - r, r * 2, r * 1.6, "0B3B7E", MSO_SHAPE.OVAL)
-rect(0, G + 18, 420, 4, "1F4A8A"); rect(780, G + 18, 1020, 4, "1F4A8A")
+    rect(x - r, G - r, r * 2, r * 1.6, "3F7F4A", MSO_SHAPE.OVAL)
+rect(-300, G + 18, 720, 4, "78B072"); rect(780, G + 18, 1400, 4, "78B072")
+at()
 
-# --- ロゴ帯 ---
-rect(0, 0, 1800, 132, WHITE)
-sl.shapes.add_picture(A("panasonic.png"), mm(80), mm(42), height=mm(50))
+# --- ロゴ ---
+sl.shapes.add_picture(A("panasonic.png"), mm(80), mm(34), height=mm(48))
 if os.path.exists(A("ykkap.png")):
     w, h = Image.open(A("ykkap.png")).size
-    sl.shapes.add_picture(A("ykkap.png"), mm(1720 - 58 * w / h), mm(38), height=mm(58))
+    sl.shapes.add_picture(A("ykkap.png"), mm(1720 - 58 * w / h), mm(30), height=mm(56))
 else:
-    b = rect(1390, 30, 330, 74, WHITE)
+    b = rect(1390, 22, 330, 72, WHITE)
     b.line.color.rgb = rgb("8A97A8"); b.line.width = Pt(2); b.line.dash_style = 4
-    text(1390, 30, 330, 74, [("YKK AP ロゴ（支給データ）", 22, "5A6778")], "c", "Medium")
+    text(1390, 22, 330, 72, [("YKK AP ロゴ（支給データ）", 22, "5A6778")], "c", "Medium")
 
-# --- 主見出し ---
-text(80, 148, 1640, 66, [("2027年4月、ZEHは新しい基準へ。", 52, WHITE)], "c")
-text(80, 212, 1640, 236, [("GX ZEH", 270, WHITE, "Black")], "c")
-text(80, 446, 1640, 120, [("どんな仕様にすればいい？", 104, WHITE)], "c")
 
-# --- 相談コーナー帯 ---
-rect(0, 582, 1720, 96, ORANGE, MSO_SHAPE.PENTAGON)
-text(80, 582, 1580, 96, [("窓も設備も、省エネ住宅相談コーナーへ", 64, WHITE)], "c")
+RR = MSO_SHAPE.ROUNDED_RECTANGLE
+OV = MSO_SHAPE.OVAL
 
-# --- GX ZEHの要件：誰が受け持つかを色で分ける ---
-X0, GAP, Y, H = 80, 16, 700, 188
-W = (1640 - GAP * 3) / 4
-rect(X0, Y, W, 44, "0068B7")
-text(X0, Y, W, 44, [("窓・玄関ドア　YKK AP", 27, WHITE)], "c")
-rect(X0 + W + GAP, Y, W * 3 + GAP * 2, 44, NAVY)
-text(X0 + W + GAP, Y, W * 3 + GAP * 2, 44, [("設備・エネルギー　Panasonic", 27, WHITE)], "c")
-cells = [
-    ("断熱", [("等級", 44, INK), ("6", 92, INK, "Black")]),
-    ("省エネ（再エネ除く）", [("35", 92, INK, "Black"), ("%以上削減", 38, INK)]),
-    ("創エネ・蓄エネ", [("太陽光＋蓄電池", 47, INK)]),
-    ("かしこく制御", [("HEMS", 76, INK, "Black")]),
-]
-for i, (lab, big) in enumerate(cells):
-    x = X0 + i * (W + GAP)
-    rect(x, Y + 44, W, H - 44, WHITE)
-    text(x, Y + 52, W, 40, [(lab, 30, INK)], "c")
-    text(x, Y + 90, W, 92, big, "c")
-text(80, 893, 1640, 22, [("戸建住宅のGX ZEHの主な要件です。区分・地域により異なります。　イラストはイメージです。", 18, WHITE)], "l", "Medium")
 
-prs.save(os.path.join(HERE, "GXZEH_背面パネル_1800x1800_編集用(縮尺1-2).pptx"))
+def rrect(x, y, w, h, color, r=6, line=None, lw=1):
+    s = rect(x, y, w, h, color, RR)
+    s.adjustments[0] = min(.5, r / min(w, h))
+    if line:
+        s.line.color.rgb = rgb(line); s.line.width = Pt(lw)
+    return s
+
+
+# --- 見出しと3つのお悩み ---
+text(40, 116, 1700, 170, [("こんなお悩み、ありませんか？", 116, INK)], "c")
+rows = [[("省エネ計算を頼める人が社内にいない", 49, INK)],
+        [("施主様に性能をうまく説明できない", 49, INK)],
+        [("GX ZEH", 52, BLUE, "Black"), ("って、どんな仕様にすればいい？", 49, INK)]]
+for i, runs in enumerate(rows):
+    y = 298 + i * 96
+    rect(80, y + 8, 54, 54, BLUE if i == 2 else NAVY, OV)
+    poly([(95, y + 35), (99, y + 31), (105, y + 39), (117, y + 22), (121, y + 25), (106, y + 47)], WHITE)
+    text(156, y, 965, 70, runs)
+    if i < 2:
+        rect(156, y + 82, 924, 2, "C5CFDC")
+rect(0, 594, 1100, 116, ORANGE, MSO_SHAPE.PENTAGON)
+text(80, 594, 960, 116, [("そのお悩み、省エネ住宅相談コーナーへ", 53, WHITE)])
+
+# --- GX ZEH 枠（YKK AP の青） ---
+rect(1130, 298, 590, 412, BLUE)
+text(1130, 314, 590, 54, [("2027年4月、ZEHは新基準へ", 37, WHITE)], "c")
+text(1130, 368, 590, 176, [("GX ZEH", 150, WHITE, "Black")], "c")
+for i, (lab, big) in enumerate([("断熱", [("等級", 30, INK), ("6", 66, BLUE, "Black")]),
+                                ("省エネ※", [("35", 56, BLUE, "Black"), ("%以上減", 23, INK)]),
+                                ("創・蓄・制御", [("蓄電池・HEMS", 22, BLUE)])]):
+    x = 1146 + i * 188
+    rect(x, 562, 182, 132, WHITE)
+    text(x, 570, 182, 36, [(lab, 27, INK)], "c")
+    text(x, 608, 182, 80, big, "c")
+
+# --- ご相談いただけること ---
+rect(80, 732, 1640, 58, NAVY)
+text(80, 732, 1640, 58, [("ご相談いただけること", 38, WHITE)], "c")
+
+
+def ic_calc(x, y):
+    rrect(x + 12, y, 52, 66, NAVY, 5); rect(x + 18, y + 6, 40, 12, WHITE)
+    for a in range(3):
+        for b in range(3):
+            rect(x + 18 + b * 14.5, y + 24 + a * 13, 11, 9, ORANGE)
+
+
+def ic_house(x, y):
+    rect(x + 10, y + 26, 56, 40, NAVY); rect(x + 15, y + 28, 46, 34, ORANGE); rect(x + 20, y + 28, 36, 38, WHITE)
+    poly([(x + 38, y), (x + 76, y + 28), (x, y + 28)], NAVY)
+    rect(x + 26, y + 36, 10, 10, "0068B7"); rect(x + 41, y + 36, 10, 10, "0068B7"); rect(x + 32, y + 50, 12, 16, NAVY)
+
+
+def ic_doc(x, y):
+    poly([(x + 12, y), (x + 48, y), (x + 64, y + 16), (x + 64, y + 66), (x + 12, y + 66)], NAVY)
+    poly([(x + 48, y), (x + 64, y + 16), (x + 48, y + 16)], ORANGE)
+    for k in range(4):
+        rect(x + 19 + k * 10, y + 38 - 5 * (k + 1), 7, 5 * (k + 1), ORANGE)
+    rect(x + 19, y + 44, 38, 4, WHITE); rect(x + 19, y + 53, 28, 4, WHITE)
+
+
+def ic_yen(x, y):
+    for k in range(4):
+        rect(x + 4, y + 44 - k * 13, 46, 18, NAVY, OV).line.color.rgb = rgb(WHITE)
+    rect(x + 34, y + 26, 40, 40, ORANGE, OV)
+    text(x + 34, y + 26, 40, 40, [("¥", 28, WHITE)], "c")
+
+
+def ic_equip(x, y):  # 窓＋エアコン
+    rect(x, y + 6, 34, 54, "0068B7"); rect(x + 4, y + 10, 11.5, 46, "C3E2F6"); rect(x + 18.5, y + 10, 11.5, 46, "C3E2F6")
+    rrect(x + 40, y + 8, 40, 20, NAVY, 3); rect(x + 44, y + 21, 32, 3, WHITE)
+    for k in range(3):
+        rect(x + 48 + k * 10, y + 33, 4, 14, ORANGE)
+
+
+def ic_check(x, y):
+    rrect(x + 12, y + 5, 52, 61, NAVY, 4); rect(x + 17, y + 10, 42, 51, WHITE); rrect(x + 26, y, 24, 12, ORANGE, 3)
+    for k in range(3):
+        rect(x + 22, y + 20 + k * 13, 7, 7, ORANGE); rect(x + 33, y + 22 + k * 13, 21, 3, NAVY)
+
+
+cards = [("省エネ計算", "（外皮計算・", "一次エネルギー計算）", ic_calc),
+         ("GX ZEH仕様", "（等級を満たす断熱・", "設備の組み合わせ）", ic_house),
+         ("施主様向け提案書", "（光熱費・室温・補助金まで", "1冊にまとめます）", ic_doc),
+         ("補助金・減税", "（対象になる要件と", "必要な性能の確認）", ic_yen),
+         ("窓・設備選び", "（窓・給湯・空調・", "太陽光・HEMS）", ic_equip),
+         ("省エネ基準への対応", "（適合義務化と", "今後の基準引き上げ）", ic_check)]
+CW = (1640 - 12 * 5) / 6
+for i, (h, a, b, icon) in enumerate(cards):
+    x, y = 80 + i * (CW + 12), 800
+    hot = {1: BLUE, 2: ORANGE}.get(i)
+    rrect(x, y, CW, 236, WHITE, 8, hot or "C5CFDC", 4 if hot else 1)
+    rect(x + 12, y + 12, 42, 42, hot or NAVY, OV)
+    text(x + 12, y + 12, 42, 42, [(str(i + 1), 27, WHITE)], "c")
+    at(x + CW / 2 - 55, y + 18, 1.45); icon(0, 0); at()
+    text(x, y + 124, CW, 44, [(h, 27, hot or INK)], "c")
+    text(x, y + 168, CW, 28, [(a, 19.5, hot or INK)], "c")
+    text(x, y + 196, CW, 28, [(b, 19.5, hot or INK)], "c")
+
+# --- 提案書 無償 ＋ 見本の模式図（数字は入れない） ---
+PY = 1052
+rect(0, PY, 660, 146, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .4
+text(80, PY + 8, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
+text(80, PY + 72, 540, 66, [("無償", 52, "FFB054"), ("でお作りします", 44, WHITE)])
+TW = (1040 - 12 * 3) / 4
+GREEN = "1F5A48"
+for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試算", "冬の室温シミュレーション", "ムダのないエアコン選び"]):
+    x = 680 + i * (TW + 12)
+    s_ = rect(x, PY, TW, 114, WHITE); s_.line.color.rgb = rgb("B7C2D0"); s_.line.width = Pt(1)
+    text(x, PY + 117, TW, 28, [(cap, 19.5, INK)], "c")
+    if i == 0:
+        rect(x, PY, TW, 82, "D9B98C"); rect(x, PY + 82, TW, 32, GREEN)
+        rect(x + 28, PY + 20, TW - 56, 42, WHITE); text(x + 28, PY + 20, TW - 56, 42, [("省エネ住宅のご提案", 18, INK)], "c")
+        for k in range(3):
+            rect(x + 24 + k * 75, PY + 94, 50, 8, WHITE)
+    elif i == 1:
+        rect(x + 14, PY + 12, 60, 8, GREEN)
+        rect(x + 14, PY + 34, 210, 20, "AEB6C0"); rect(x + 14, PY + 62, 84, 20, GREEN); rect(x + 14, PY + 94, 120, 8, ORANGE)
+    elif i == 2:
+        rect(x + 14, PY + 12, 60, 8, GREEN)
+        for k, cols in enumerate([("F3C04B", "F6D67A", "A8D08A", "F3C04B"), ("3B5FD0", "2C4BC0", "4A70DA", "2C4BC0")]):
+            bx = x + 22 + k * 116
+            for c, (dx, dy, w_, h_) in zip(cols, [(0, 0, 52, 36), (55, 0, 35, 36), (0, 39, 35, 36), (38, 39, 52, 36)]):
+                rect(bx + dx, PY + 30 + dy, w_, h_, c)
+    else:
+        rect(x + 14, PY + 12, 60, 8, GREEN)
+        rrect(x + 24, PY + 38, 96, 34, "DCE3EB", 5); rect(x + 32, PY + 60, 80, 4, "8A97A8")
+        for k in range(3):
+            rect(x + 44 + k * 24, PY + 80, 5, 18, "4C9BD6")
+        rect(x + 144, PY + 38, 86, 62, "DCE3EB"); rect(x + 152, PY + 44, 50, 50, "8A97A8", OV); rect(x + 165, PY + 57, 24, 24, "DCE3EB", OV)
+
+rect(0, 1764, 1800, 36, NAVY)
+text(80, 1764, 1640, 36, [("対象：木造戸建て住宅（新築・リノベーション）　※GX ZEHは戸建住宅の主な要件。省エネは再エネを除く一次エネルギー削減率。区分・地域により異なります　※イラストはイメージです", 17, WHITE)], "l", "Medium")
+
+prs.save(os.path.join(HERE, "GXZEH_背面パネル_v2_1800x1800_編集用(縮尺1-2).pptx"))
