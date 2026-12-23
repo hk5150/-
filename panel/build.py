@@ -283,11 +283,11 @@ for i, (h, a, b, icon) in enumerate(cards):
     text(x, y + 168, CW, 28, [(a, 19.5, hot or INK)], "c")
     text(x, y + 196, CW, 28, [(b, 19.5, hot or INK)], "c")
 
-# --- 提案書 無償 ＋ 見本の模式図（数字は入れない） ---
+# --- 提案書 ＋ 見本の模式図（数字は入れない） ---
 PY = 1052
 rect(0, PY, 660, 146, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .4
 text(80, PY + 8, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
-text(80, PY + 72, 540, 66, [("無償", 52, "8FD3F7"), ("でお作りします", 44, WHITE)])
+text(80, PY + 72, 540, 66, [("お作りします", 44, WHITE)])
 TW = (1040 - 12 * 3) / 4
 GREEN = "1F5A48"
 for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試算", "冬の室温シミュレーション", "ムダのないエアコン選び"]):
