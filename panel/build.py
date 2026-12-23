@@ -14,7 +14,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = lambda n: os.path.join(HERE, "assets", n)
 S = 0.5
-BLUE, NAVY, ORANGE, WHITE, INK, PALE = "0A4DA0", "14213D", "C85A00", "FFFFFF", "14213D", "DCE9F7"
+BLUE, NAVY, SKY, WHITE, INK, PALE = "0A4DA0", "14213D", "0078C1", "FFFFFF", "14213D", "DCE9F7"
 
 prs = Presentation()
 prs.slide_width = prs.slide_height = Mm(900)
@@ -204,7 +204,7 @@ for i, runs in enumerate(rows):
     text(156, y, 965, 70, runs)
     if i < 2:
         rect(156, y + 82, 924, 2, "C5CFDC")
-rect(0, 594, 1100, 116, ORANGE, MSO_SHAPE.PENTAGON)
+rect(0, 594, 1100, 116, SKY, MSO_SHAPE.PENTAGON)
 text(80, 594, 960, 116, [("そのお悩み、省エネ住宅相談コーナーへ", 53, WHITE)])
 
 # --- GX ZEH 枠（YKK AP の青） ---
@@ -228,27 +228,27 @@ def ic_calc(x, y):
     rrect(x + 12, y, 52, 66, NAVY, 5); rect(x + 18, y + 6, 40, 12, WHITE)
     for a in range(3):
         for b in range(3):
-            rect(x + 18 + b * 14.5, y + 24 + a * 13, 11, 9, ORANGE)
+            rect(x + 18 + b * 14.5, y + 24 + a * 13, 11, 9, SKY)
 
 
 def ic_house(x, y):
-    rect(x + 10, y + 26, 56, 40, NAVY); rect(x + 15, y + 28, 46, 34, ORANGE); rect(x + 20, y + 28, 36, 38, WHITE)
+    rect(x + 10, y + 26, 56, 40, NAVY); rect(x + 15, y + 28, 46, 34, SKY); rect(x + 20, y + 28, 36, 38, WHITE)
     poly([(x + 38, y), (x + 76, y + 28), (x, y + 28)], NAVY)
     rect(x + 26, y + 36, 10, 10, "0068B7"); rect(x + 41, y + 36, 10, 10, "0068B7"); rect(x + 32, y + 50, 12, 16, NAVY)
 
 
 def ic_doc(x, y):
     poly([(x + 12, y), (x + 48, y), (x + 64, y + 16), (x + 64, y + 66), (x + 12, y + 66)], NAVY)
-    poly([(x + 48, y), (x + 64, y + 16), (x + 48, y + 16)], ORANGE)
+    poly([(x + 48, y), (x + 64, y + 16), (x + 48, y + 16)], SKY)
     for k in range(4):
-        rect(x + 19 + k * 10, y + 38 - 5 * (k + 1), 7, 5 * (k + 1), ORANGE)
+        rect(x + 19 + k * 10, y + 38 - 5 * (k + 1), 7, 5 * (k + 1), SKY)
     rect(x + 19, y + 44, 38, 4, WHITE); rect(x + 19, y + 53, 28, 4, WHITE)
 
 
 def ic_yen(x, y):
     for k in range(4):
         rect(x + 4, y + 44 - k * 13, 46, 18, NAVY, OV).line.color.rgb = rgb(WHITE)
-    rect(x + 34, y + 26, 40, 40, ORANGE, OV)
+    rect(x + 34, y + 26, 40, 40, SKY, OV)
     text(x + 34, y + 26, 40, 40, [("¥", 28, WHITE)], "c")
 
 
@@ -256,13 +256,13 @@ def ic_equip(x, y):  # 窓＋エアコン
     rect(x, y + 6, 34, 54, "0068B7"); rect(x + 4, y + 10, 11.5, 46, "C3E2F6"); rect(x + 18.5, y + 10, 11.5, 46, "C3E2F6")
     rrect(x + 40, y + 8, 40, 20, NAVY, 3); rect(x + 44, y + 21, 32, 3, WHITE)
     for k in range(3):
-        rect(x + 48 + k * 10, y + 33, 4, 14, ORANGE)
+        rect(x + 48 + k * 10, y + 33, 4, 14, SKY)
 
 
 def ic_check(x, y):
-    rrect(x + 12, y + 5, 52, 61, NAVY, 4); rect(x + 17, y + 10, 42, 51, WHITE); rrect(x + 26, y, 24, 12, ORANGE, 3)
+    rrect(x + 12, y + 5, 52, 61, NAVY, 4); rect(x + 17, y + 10, 42, 51, WHITE); rrect(x + 26, y, 24, 12, SKY, 3)
     for k in range(3):
-        rect(x + 22, y + 20 + k * 13, 7, 7, ORANGE); rect(x + 33, y + 22 + k * 13, 21, 3, NAVY)
+        rect(x + 22, y + 20 + k * 13, 7, 7, SKY); rect(x + 33, y + 22 + k * 13, 21, 3, NAVY)
 
 
 cards = [("省エネ計算", "（外皮計算・", "一次エネルギー計算）", ic_calc),
@@ -274,7 +274,7 @@ cards = [("省エネ計算", "（外皮計算・", "一次エネルギー計算�
 CW = (1640 - 12 * 5) / 6
 for i, (h, a, b, icon) in enumerate(cards):
     x, y = 80 + i * (CW + 12), 800
-    hot = {1: BLUE, 2: ORANGE}.get(i)
+    hot = {1: BLUE, 2: SKY}.get(i)
     rrect(x, y, CW, 236, WHITE, 8, hot or "C5CFDC", 4 if hot else 1)
     rect(x + 12, y + 12, 42, 42, hot or NAVY, OV)
     text(x + 12, y + 12, 42, 42, [(str(i + 1), 27, WHITE)], "c")
@@ -287,7 +287,7 @@ for i, (h, a, b, icon) in enumerate(cards):
 PY = 1052
 rect(0, PY, 660, 146, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .4
 text(80, PY + 8, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
-text(80, PY + 72, 540, 66, [("無償", 52, "FFB054"), ("でお作りします", 44, WHITE)])
+text(80, PY + 72, 540, 66, [("無償", 52, "8FD3F7"), ("でお作りします", 44, WHITE)])
 TW = (1040 - 12 * 3) / 4
 GREEN = "1F5A48"
 for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試算", "冬の室温シミュレーション", "ムダのないエアコン選び"]):
@@ -295,16 +295,16 @@ for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試�
     s_ = rect(x, PY, TW, 114, WHITE); s_.line.color.rgb = rgb("B7C2D0"); s_.line.width = Pt(1)
     text(x, PY + 117, TW, 28, [(cap, 19.5, INK)], "c")
     if i == 0:
-        rect(x, PY, TW, 82, "D9B98C"); rect(x, PY + 82, TW, 32, GREEN)
+        rect(x, PY, TW, 82, "CFE3F3"); rect(x, PY + 82, TW, 32, GREEN)
         rect(x + 28, PY + 20, TW - 56, 42, WHITE); text(x + 28, PY + 20, TW - 56, 42, [("省エネ住宅のご提案", 18, INK)], "c")
         for k in range(3):
             rect(x + 24 + k * 75, PY + 94, 50, 8, WHITE)
     elif i == 1:
         rect(x + 14, PY + 12, 60, 8, GREEN)
-        rect(x + 14, PY + 34, 210, 20, "AEB6C0"); rect(x + 14, PY + 62, 84, 20, GREEN); rect(x + 14, PY + 94, 120, 8, ORANGE)
+        rect(x + 14, PY + 34, 210, 20, "AEB6C0"); rect(x + 14, PY + 62, 84, 20, GREEN); rect(x + 14, PY + 94, 120, 8, SKY)
     elif i == 2:
         rect(x + 14, PY + 12, 60, 8, GREEN)
-        for k, cols in enumerate([("F3C04B", "F6D67A", "A8D08A", "F3C04B"), ("3B5FD0", "2C4BC0", "4A70DA", "2C4BC0")]):
+        for k, cols in enumerate([("8CCB8A", "C9E3A0", "B5DDB0", "8CCB8A"), ("3B5FD0", "2C4BC0", "4A70DA", "2C4BC0")]):
             bx = x + 22 + k * 116
             for c, (dx, dy, w_, h_) in zip(cols, [(0, 0, 52, 36), (55, 0, 35, 36), (0, 39, 35, 36), (38, 39, 52, 36)]):
                 rect(bx + dx, PY + 30 + dy, w_, h_, c)
