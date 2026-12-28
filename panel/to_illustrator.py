@@ -133,9 +133,10 @@ def make(outline, opaque=False):
             + "\n".join(body) + "\n</svg>\n")
 
 
-open(f"{NAME}_AI編集用_文字あり.svg", "w").write(make(False))
-o = make(True)
-open(f"{NAME}_AI用_アウトライン.svg", "w").write(o)
-# 1px=0.75pt で書き出されるため 4/3 倍して実寸に合わせる
-cairosvg.svg2pdf(bytestring=o.encode(), write_to=f"{NAME}_AI用_アウトライン.pdf", scale=4 / 3)
-cairosvg.svg2eps(bytestring=make(True, True).encode(), write_to=f"{NAME}_AI用_アウトライン.eps", scale=4 / 3)
+if __name__ == "__main__":
+    open(f"{NAME}_AI編集用_文字あり.svg", "w").write(make(False))
+    o = make(True)
+    open(f"{NAME}_AI用_アウトライン.svg", "w").write(o)
+    # 1px=0.75pt で書き出されるため 4/3 倍して実寸に合わせる
+    cairosvg.svg2pdf(bytestring=o.encode(), write_to=f"{NAME}_AI用_アウトライン.pdf", scale=4 / 3)
+    cairosvg.svg2eps(bytestring=make(True, True).encode(), write_to=f"{NAME}_AI用_アウトライン.eps", scale=4 / 3)
