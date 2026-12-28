@@ -207,7 +207,7 @@ text(80, 594, 960, 116, [("そのお悩み、省エネ住宅相談コーナー�
 # --- GX ZEH 枠（YKK AP の青） ---
 layer("GX_ZEH枠")
 rect(1130, 298, 590, 412, BLUE)
-text(1130, 314, 590, 54, [("2027年4月、ZEHは新基準へ", 37, WHITE)], "c")
+text(1130, 314, 590, 54, [("ZEHは新基準へ", 37, WHITE)], "c")
 text(1130, 368, 590, 176, [("GX ZEH", 150, WHITE, "Black")], "c")
 for i, (lab, big) in enumerate([("断熱", [("等級", 30, INK), ("6", 66, BLUE, "Black")]),
                                 ("省エネ※", [("35", 56, BLUE, "Black"), ("%以上減", 23, INK)]),
@@ -327,4 +327,4 @@ for i, sh in enumerate(sl.shapes):
         sh.top -= mm(70 if title else 45)
 for i, sh in enumerate(sl.shapes):
     sh.name = [n for k, n in MARKS if k <= i][-1] + f"_{i + 1:03d}"
-prs.save(os.path.join(HERE, "GXZEH_背面パネル_v3_ロゴなし_1800x1800_編集用(縮尺1-2).pptx"))
+prs.save(os.path.join(HERE, "GXZEH_背面パネル_v4_ロゴなし_1800x1800_編集用(縮尺1-2).pptx"))
