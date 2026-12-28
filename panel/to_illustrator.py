@@ -1,14 +1,15 @@
 """編集用PPTX → Illustrator用データ（実寸1800mm、1単位=1pt）
   *_AI編集用_文字あり.svg      文字を打ち替えられる（Noto Sans JP が必要）
-  *_AI用_アウトライン.svg/.pdf  文字を図形化（フォント不要）
+  *_AI用_アウトライン.svg/.pdf/.eps  文字を図形化（フォント不要）
 """
-import base64, glob, html, itertools, os
+import base64, glob, html, io, itertools, os
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE as M, MSO_SHAPE_TYPE as T
 from pptx.oxml.ns import qn
+from PIL import Image
 import cairosvg
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -101,21 +102,27 @@ def text(sp, outline):
     return f'<text x="{n(a[0])}" y="{n(base)}" text-anchor="{a[1]}" xml:space="preserve">{"".join(out)}</text>'
 
 
-def picture(sp):
+def picture(sp, opaque=False):
     x, y, w, h = (v * U for v in (sp.left, sp.top, sp.width, sp.height))
-    b = base64.b64encode(sp.image.blob).decode()
+    blob = sp.image.blob
+    if opaque:                     # EPSは透明を持てないので白地に合成（ロゴの背面は白）
+        im = Image.open(io.BytesIO(blob)).convert("RGBA")
+        buf = io.BytesIO()
+        Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB").save(buf, "PNG")
+        blob = buf.getvalue()
+    b = base64.b64encode(blob).decode()
     return (f'<image x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" '
             f'xlink:href="data:image/png;base64,{b}"/>')
 
 
-def make(outline):
+def make(outline, opaque=False):
     defs, body = [], []
     shapes = Presentation(SRC).slides[0].shapes
     for lay, grp in itertools.groupby(shapes, key=lambda s: s.name.rsplit("_", 1)[0]):
         body.append(f'<g id="{lay}">')
         for sp in grp:
             if sp.shape_type == T.PICTURE:
-                body.append(picture(sp))
+                body.append(picture(sp, opaque))
             elif sp.shape_type == T.TEXT_BOX:
                 body.append(text(sp, outline))
             else:
@@ -131,3 +138,4 @@ o = make(True)
 open(f"{NAME}_AI用_アウトライン.svg", "w").write(o)
 # 1px=0.75pt で書き出されるため 4/3 倍して実寸に合わせる
 cairosvg.svg2pdf(bytestring=o.encode(), write_to=f"{NAME}_AI用_アウトライン.pdf", scale=4 / 3)
+cairosvg.svg2eps(bytestring=make(True, True).encode(), write_to=f"{NAME}_AI用_アウトライン.eps", scale=4 / 3)
