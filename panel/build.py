@@ -79,6 +79,15 @@ def vgrad(x, y, w, h, top, bottom):
     return s
 
 
+MARKS = []
+
+
+def layer(name):
+    """以降の図形が属するレイヤー名（PowerPointの選択ウィンドウとIllustratorのレイヤーに出る）"""
+    MARKS.append((len(sl.shapes), name))
+
+
+layer("背景")
 rect(0, 0, 1800, 1800, WHITE)
 
 
@@ -110,6 +119,7 @@ def tree(x, base, r, h, c1="3F7F4A", c2="5C9C62"):
 
 
 # --- 下半分の家 ---
+layer("家イラスト")
 at(200, 500, 0.75)
 G = 1650
 fade_top = 905
@@ -167,6 +177,7 @@ rect(-300, G + 18, 720, 4, "78B072"); rect(780, G + 18, 1400, 4, "78B072")
 at()
 
 # --- ロゴ ---
+layer("ロゴ_差し替え")
 sl.shapes.add_picture(A("panasonic_print.png"), mm(80), mm(34), height=mm(48))
 if os.path.exists(A("ykkap.png")):
     w, h = Image.open(A("ykkap.png")).size
@@ -190,6 +201,7 @@ def rrect(x, y, w, h, color, r=6, line=None, lw=1):
 
 
 # --- 見出しと3つのお悩み ---
+layer("見出し_お悩み")
 text(40, 116, 1700, 170, [("こんなお悩み、ありませんか？", 116, INK)], "c")
 rows = [[("省エネ計算を頼める人が社内にいない", 49, INK)],
         [("施主様に性能をうまく説明できない", 49, INK)],
@@ -205,6 +217,7 @@ rect(0, 594, 1100, 116, SKY, MSO_SHAPE.PENTAGON)
 text(80, 594, 960, 116, [("そのお悩み、省エネ住宅相談コーナーへ", 53, WHITE)])
 
 # --- GX ZEH 枠（YKK AP の青） ---
+layer("GX_ZEH枠")
 rect(1130, 298, 590, 412, BLUE)
 text(1130, 314, 590, 54, [("2027年4月、ZEHは新基準へ", 37, WHITE)], "c")
 text(1130, 368, 590, 176, [("GX ZEH", 150, WHITE, "Black")], "c")
@@ -217,6 +230,7 @@ for i, (lab, big) in enumerate([("断熱", [("等級", 30, INK), ("6", 66, BLUE,
     text(x, 608, 182, 80, big, "c")
 
 # --- ご相談いただけること ---
+layer("相談項目")
 rect(80, 732, 1640, 58, NAVY)
 text(80, 732, 1640, 58, [("ご相談いただけること", 38, WHITE)], "c")
 
@@ -281,6 +295,7 @@ for i, (h, a, b, icon) in enumerate(cards):
     text(x, y + 196, CW, 28, [(b, 19.5, hot or INK)], "c")
 
 # --- 提案書 ＋ 見本の模式図（数字は入れない） ---
+layer("提案書_見本")
 PY = 1052
 rect(0, PY, 660, 146, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .4
 text(80, PY + 8, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
@@ -312,7 +327,10 @@ for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試�
             rect(x + 44 + k * 24, PY + 80, 5, 18, "4C9BD6")
         rect(x + 144, PY + 38, 86, 62, "DCE3EB"); rect(x + 152, PY + 44, 50, 50, "8A97A8", OV); rect(x + 165, PY + 57, 24, 24, "DCE3EB", OV)
 
+layer("注記")
 rect(0, 1764, 1800, 36, NAVY)
 text(80, 1764, 1640, 36, [("対象：木造戸建て住宅（新築・リノベーション）　※GX ZEHは戸建住宅の主な要件。省エネは再エネを除く一次エネルギー削減率。区分・地域により異なります　※イラストはイメージです", 17, WHITE)], "l", "Medium")
 
+for i, sh in enumerate(sl.shapes):
+    sh.name = [n for k, n in MARKS if k <= i][-1] + f"_{i + 1:03d}"
 prs.save(os.path.join(HERE, "GXZEH_背面パネル_v2_1800x1800_編集用(縮尺1-2).pptx"))
