@@ -69,16 +69,14 @@ def text(x, y, w, h, runs, align="l", weight="Bold"):
     return tb
 
 
-def fade(x, y, w, h, color):
-    s = rect(x, y, w, h, color)
-    sp = s._element.spPr
-    sp.remove(sp.find(qn("a:solidFill")))
-    g = etree.fromstring(
-        '<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" rotWithShape="1"><a:gsLst>'
-        f'<a:gs pos="0"><a:srgbClr val="{color}"/></a:gs>'
-        f'<a:gs pos="100000"><a:srgbClr val="{color}"><a:alpha val="0"/></a:srgbClr></a:gs>'
-        '</a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill>')
-    sp.insert(list(sp).index(sp.find(qn("a:prstGeom"))) + 1, g)
+def vgrad(x, y, w, h, top, bottom):
+    """上から下への不透明グラデーション（透明を使わず、PDFでも図形のまま出す）"""
+    s = rect(x, y, w, h, top)
+    s.fill.gradient(); s.fill.gradient_angle = 270
+    a, b = s.fill.gradient_stops
+    a.color.rgb, a.position = rgb(top), 0
+    b.color.rgb, b.position = rgb(bottom), 1
+    return s
 
 
 rect(0, 0, 1800, 1800, WHITE)
@@ -115,8 +113,7 @@ def tree(x, base, r, h, c1="3F7F4A", c2="5C9C62"):
 at(200, 500, 0.75)
 G = 1650
 fade_top = 905
-rect(-300, fade_top, 2480, G - fade_top, "A9D3F2")
-fade(-300, fade_top, 2480, G - fade_top, WHITE)
+vgrad(-300, fade_top, 2480, G - fade_top, WHITE, "A9D3F2")
 for x, w, h in [(-420, 820, 170), (380, 700, 110), (980, 560, 140), (1380, 860, 200)]:
     rect(x, G - h, w, h * 2, "8DBB93", MSO_SHAPE.OVAL)
 tree(120, G, 105, 190); tree(262, G, 70, 120); tree(1700, G, 100, 210)
@@ -170,7 +167,7 @@ rect(-300, G + 18, 720, 4, "78B072"); rect(780, G + 18, 1400, 4, "78B072")
 at()
 
 # --- ロゴ ---
-sl.shapes.add_picture(A("panasonic.png"), mm(80), mm(34), height=mm(48))
+sl.shapes.add_picture(A("panasonic_print.png"), mm(80), mm(34), height=mm(48))
 if os.path.exists(A("ykkap.png")):
     w, h = Image.open(A("ykkap.png")).size
     sl.shapes.add_picture(A("ykkap.png"), mm(1720 - 58 * w / h), mm(30), height=mm(56))
