@@ -120,7 +120,7 @@ def tree(x, base, r, h, c1="3F7F4A", c2="5C9C62"):
 
 # --- 下半分の家 ---
 layer("家イラスト")
-at(158, 386, 0.82)
+at(182, 451, 0.78)
 G = 1650
 fade_top = 905
 vgrad(-300, fade_top, 2480, G - fade_top, WHITE, "A9D3F2")
@@ -282,38 +282,19 @@ for i, (h, a, b, icon) in enumerate(cards):
     text(x, y + 168, CW, 28, [(a, 19.5, hot or INK)], "c")
     text(x, y + 196, CW, 28, [(b, 19.5, hot or INK)], "c")
 
-# --- 提案書 ＋ 見本の模式図（数字は入れない） ---
+# --- 提案書 ＋ 見本（proposal.py で作った画像） ---
 layer("提案書_見本")
 PY = 1052
-rect(0, PY, 660, 146, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .4
-text(80, PY + 8, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
-text(80, PY + 72, 540, 66, [("お作りします", 44, WHITE)])
 TW = (1040 - 12 * 3) / 4
-GREEN = "1F5A48"
+TH = TW * 405.48 / 720
+rect(0, PY, 660, TH + 31, NAVY, MSO_SHAPE.PENTAGON).adjustments[0] = .35
+text(80, PY + 21, 540, 62, [("施主様向けの提案書も、", 44, WHITE)])
+text(80, PY + 85, 540, 66, [("お作りします", 44, WHITE)])
 for i, cap in enumerate(["表紙・性能サマリー", "光熱費の比較試算", "冬の室温シミュレーション", "ムダのないエアコン選び"]):
     x = 680 + i * (TW + 12)
-    s_ = rect(x, PY, TW, 114, WHITE); s_.line.color.rgb = rgb("B7C2D0"); s_.line.width = Pt(1)
-    text(x, PY + 117, TW, 28, [(cap, 19.5, INK)], "c")
-    if i == 0:
-        rect(x, PY, TW, 82, "CFE3F3"); rect(x, PY + 82, TW, 32, GREEN)
-        rect(x + 28, PY + 20, TW - 56, 42, WHITE); text(x + 28, PY + 20, TW - 56, 42, [("省エネ住宅のご提案", 18, INK)], "c")
-        for k in range(3):
-            rect(x + 24 + k * 75, PY + 94, 50, 8, WHITE)
-    elif i == 1:
-        rect(x + 14, PY + 12, 60, 8, GREEN)
-        rect(x + 14, PY + 34, 210, 20, "AEB6C0"); rect(x + 14, PY + 62, 84, 20, GREEN); rect(x + 14, PY + 94, 120, 8, SKY)
-    elif i == 2:
-        rect(x + 14, PY + 12, 60, 8, GREEN)
-        for k, cols in enumerate([("8CCB8A", "C9E3A0", "B5DDB0", "8CCB8A"), ("3B5FD0", "2C4BC0", "4A70DA", "2C4BC0")]):
-            bx = x + 22 + k * 116
-            for c, (dx, dy, w_, h_) in zip(cols, [(0, 0, 52, 36), (55, 0, 35, 36), (0, 39, 35, 36), (38, 39, 52, 36)]):
-                rect(bx + dx, PY + 30 + dy, w_, h_, c)
-    else:
-        rect(x + 14, PY + 12, 60, 8, GREEN)
-        rrect(x + 24, PY + 38, 96, 34, "DCE3EB", 5); rect(x + 32, PY + 60, 80, 4, "8A97A8")
-        for k in range(3):
-            rect(x + 44 + k * 24, PY + 80, 5, 18, "4C9BD6")
-        rect(x + 144, PY + 38, 86, 62, "DCE3EB"); rect(x + 152, PY + 44, 50, 50, "8A97A8", OV); rect(x + 165, PY + 57, 24, 24, "DCE3EB", OV)
+    s_ = rect(x, PY, TW, TH, WHITE); s_.line.color.rgb = rgb("8A97A8"); s_.line.width = Pt(4)
+    sl.shapes.add_picture(os.path.join(HERE, f"assets/teian_{i + 1}.png"), mm(x), mm(PY), mm(TW), mm(TH))
+    text(x, PY + TH + 3, TW, 28, [(cap, 19.5, INK)], "c")
 
 layer("注記")
 rect(0, 1764, 1800, 36, NAVY)
@@ -327,4 +308,4 @@ for i, sh in enumerate(sl.shapes):
         sh.top -= mm(70 if title else 45)
 for i, sh in enumerate(sl.shapes):
     sh.name = [n for k, n in MARKS if k <= i][-1] + f"_{i + 1:03d}"
-prs.save(os.path.join(HERE, "GXZEH_背面パネル_v4_ロゴなし_1800x1800_編集用(縮尺1-2).pptx"))
+prs.save(os.path.join(HERE, "GXZEH_背面パネル_v5_ロゴなし_1800x1800_編集用(縮尺1-2).pptx"))

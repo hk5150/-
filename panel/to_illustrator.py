@@ -13,8 +13,8 @@ from PIL import Image
 import cairosvg
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SRC = glob.glob("*_v4_ロゴなし_*.pptx")[0]
-NAME = "GXZEH_背面パネル_v4_ロゴなし_1800x1800"
+SRC = glob.glob("*_v5_ロゴなし_*.pptx")[0]
+NAME = "GXZEH_背面パネル_v5_ロゴなし_1800x1800"
 U = 2 / 12700                      # EMU(1/2縮尺) → 実寸pt
 SIZE = 1800 / 25.4 * 72
 FD = os.path.expanduser("~/.fonts/NSJP-%s.ttf")

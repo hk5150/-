@@ -163,14 +163,14 @@ def make(path, live):
     pdf = pikepdf.new(); grads, used, body = [], {w: {} for w in FONTS}, []
     res = Dictionary(Font=Dictionary(), Shading=Dictionary(), XObject=Dictionary())
     for sp in Presentation(SRC).slides[0].shapes:
-        if sp.shape_type == T.PICTURE:          # ロゴは1色(スミ100%)の二値マスク。透明は使わない
-            a = Image.open(io.BytesIO(sp.image.blob)).convert("RGBA").getchannel("A")
-            a = a.resize((a.width * 2, a.height * 2), Image.LANCZOS).point(lambda v: 0 if v >= 128 else 255).convert("1")
-            im = pdf.make_stream(a.tobytes()); im.Type = Name.XObject; im.Subtype = Name.Image
-            im.Width, im.Height, im.ImageMask, im.BitsPerComponent = a.width, a.height, True, 1
-            res.XObject.Logo = im
+        if sp.shape_type == T.PICTURE:
+            im = ImageCms.applyTransform(Image.open(io.BytesIO(sp.image.blob)).convert("RGB"), TR)
+            nm = f"/Im{len(res.XObject) + 1}"
+            o = pdf.make_stream(im.tobytes()); o.Type = Name.XObject; o.Subtype = Name.Image
+            o.Width, o.Height, o.BitsPerComponent, o.ColorSpace = im.width, im.height, 8, Name.DeviceCMYK
+            res.XObject[nm] = o
             x, y, w, h = (v * U for v in (sp.left, sp.top, sp.width, sp.height))
-            body.append(f"q 0 0 0 1 k {n(w)} 0 0 {n(h)} {P(x, y + h)} cm /Logo Do Q")
+            body.append(f"q {n(w)} 0 0 {n(h)} {P(x, y + h)} cm {nm} Do Q")
         elif sp.shape_type == T.TEXT_BOX:
             body.append(text(sp, live, used))
         else:
