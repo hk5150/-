@@ -1,5 +1,5 @@
 """1800x1800mm 背面パネルを PPTX(1/2縮尺 900mm) で作る。寸法はすべて実寸mmで書く。
-使い方: python3 build.py   （assets/panasonic.png, 任意で assets/ykkap.png）
+使い方: python3 build.py   
 """
 import os
 from pptx import Presentation
@@ -120,7 +120,7 @@ def tree(x, base, r, h, c1="3F7F4A", c2="5C9C62"):
 
 # --- 下半分の家 ---
 layer("家イラスト")
-at(200, 500, 0.75)
+at(158, 386, 0.82)
 G = 1650
 fade_top = 905
 vgrad(-300, fade_top, 2480, G - fade_top, WHITE, "A9D3F2")
@@ -175,18 +175,6 @@ for x, r in [(330, 44), (390, 34), (800, 30), (1720, 46), (1400, 30)]:
     rect(x - r, G - r, r * 2, r * 1.6, "3F7F4A", MSO_SHAPE.OVAL)
 rect(-300, G + 18, 720, 4, "78B072"); rect(780, G + 18, 1400, 4, "78B072")
 at()
-
-# --- ロゴ ---
-layer("ロゴ_差し替え")
-sl.shapes.add_picture(A("panasonic_print.png"), mm(80), mm(34), height=mm(48))
-if os.path.exists(A("ykkap.png")):
-    w, h = Image.open(A("ykkap.png")).size
-    sl.shapes.add_picture(A("ykkap.png"), mm(1720 - 58 * w / h), mm(30), height=mm(56))
-else:
-    b = rect(1390, 22, 330, 72, WHITE)
-    b.line.color.rgb = rgb("8A97A8"); b.line.width = Pt(2); b.line.dash_style = 4
-    text(1390, 22, 330, 72, [("YKK AP ロゴ（支給データ）", 22, "5A6778")], "c", "Medium")
-
 
 RR = MSO_SHAPE.ROUNDED_RECTANGLE
 OV = MSO_SHAPE.OVAL
@@ -331,6 +319,12 @@ layer("注記")
 rect(0, 1764, 1800, 36, NAVY)
 text(80, 1764, 1640, 36, [("対象：木造戸建て住宅（新築・リノベーション）　※GX ZEHは戸建住宅の主な要件。省エネは再エネを除く一次エネルギー削減率。区分・地域により異なります　※イラストはイメージです", 17, WHITE)], "l", "Medium")
 
+# ロゴ無し版：空いた上部を詰める（見出しは70mm、以下は45mm上へ）
+for i, sh in enumerate(sl.shapes):
+    lay = [n for k, n in MARKS if k <= i][-1]
+    if lay in ("見出し_お悩み", "GX_ZEH枠", "相談項目", "提案書_見本"):
+        title = sh.has_text_frame and sh.text_frame.text.startswith("こんなお悩み")
+        sh.top -= mm(70 if title else 45)
 for i, sh in enumerate(sl.shapes):
     sh.name = [n for k, n in MARKS if k <= i][-1] + f"_{i + 1:03d}"
-prs.save(os.path.join(HERE, "GXZEH_背面パネル_v2_1800x1800_編集用(縮尺1-2).pptx"))
+prs.save(os.path.join(HERE, "GXZEH_背面パネル_v3_ロゴなし_1800x1800_編集用(縮尺1-2).pptx"))
